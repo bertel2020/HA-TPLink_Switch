@@ -2,6 +2,12 @@
 
 Alle nennenswerten Änderungen an dieser Integration werden hier festgehalten.
 
+## 0.11.1 – 2026-11-30
+
+### Behoben
+
+- **Warnungen von Home Assistant:** Die MIB-Module, die pysnmp bei der ersten Anfrage oder Antwort von der Platte liest, werden jetzt beim Erstellen der SNMP-Engine geladen, außerhalb des Event-Loops. Home Assistant meldet für diese Integration keine blockierenden Aufrufe (`listdir`, `open`) mehr.
+
 ## 0.11.0 – 2026-11-14
 
 ### Behoben

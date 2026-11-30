@@ -61,12 +61,12 @@ from .const import (
     VERSIONS,
 )
 from .model import format_mac, text
-from .snmp import SnmpClient, SnmpError
+from .snmp import SnmpClient, SnmpError, load_mibs
 
 
 async def _probe(hass: HomeAssistant, data: Mapping[str, Any]) -> tuple[str, str]:
     """Ask the switch for its name and bridge MAC; raise SnmpError if it fails."""
-    engine = await hass.async_add_executor_job(SnmpEngine)
+    engine = await hass.async_add_executor_job(lambda: load_mibs(SnmpEngine()))
     client = SnmpClient(engine, data[CONF_HOST], data[CONF_PORT], data, retries=0)
     try:
         values = await client.get(OID_SYS_NAME, OID_BRIDGE_ADDRESS)

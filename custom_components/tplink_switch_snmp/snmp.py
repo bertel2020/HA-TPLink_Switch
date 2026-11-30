@@ -101,6 +101,17 @@ def build_auth(config: Mapping[str, Any], *, write: bool = False) -> CommunityDa
     return UsmUserData(config[CONF_USERNAME], **kwargs)
 
 
+# pysnmp reads these MIB modules from disk the first time a request is sent or an answer arrives.
+# Loading them when the engine is created keeps that file access off the event loop.
+_LAZY_MIBS = ("PYSNMP-SOURCE-MIB", "PYSNMP-MIB", "SNMPv2-TM", "__SNMPv2-MIB")
+
+
+def load_mibs(engine: SnmpEngine) -> SnmpEngine:
+    """Load the MIB modules pysnmp would read lazily; call it from an executor thread."""
+    engine.get_mib_builder().load_modules(*_LAZY_MIBS)
+    return engine
+
+
 def _py(value: Any) -> Any:
     """Turn a pysnmp value into an int, bytes or str."""
     if hasattr(value, "asOctets"):

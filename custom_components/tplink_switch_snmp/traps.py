@@ -14,6 +14,8 @@ from pysnmp.entity import config
 from pysnmp.entity.rfc3413 import ntfrcv
 from pysnmp.hlapi.v3arch.asyncio import SnmpEngine
 
+from .snmp import load_mibs
+
 _LOGGER = logging.getLogger(__name__)
 
 OID_SNMP_TRAP = "1.3.6.1.6.3.1.1.4.1.0"  # snmpTrapOID.0: which trap this is
@@ -50,7 +52,9 @@ class TrapReceiver:
             raise
         # Creating the engine loads MIB data from disk, so keep it off the event loop.
         try:
-            engine = await asyncio.get_running_loop().run_in_executor(None, SnmpEngine)
+            engine = await asyncio.get_running_loop().run_in_executor(
+                None, lambda: load_mibs(SnmpEngine())
+            )
         except BaseException:
             sock.close()
             raise

@@ -29,7 +29,7 @@ from .const import (
 from .coordinator import SwitchConfigEntry, SwitchCoordinator
 from .panel import async_register_panel, async_remove_panel
 from .selection import async_remove_unwanted, selection_key
-from .snmp import SnmpClient
+from .snmp import SnmpClient, load_mibs
 from .traps import async_subscribe
 from .vendor import async_load as async_load_vendors
 
@@ -48,7 +48,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: SwitchConfigEntry) -> bool:
     """Set up one switch."""
     # Creating the engine loads MIB data from disk, so keep it off the event loop.
-    engine = await hass.async_add_executor_job(SnmpEngine)
+    engine = await hass.async_add_executor_job(lambda: load_mibs(SnmpEngine()))
     allow_write = bool(entry.options.get(CONF_ALLOW_WRITE))
     write_community = entry.options.get(CONF_WRITE_COMMUNITY, "") if allow_write else ""
     config = {**entry.data, CONF_WRITE_COMMUNITY: write_community}

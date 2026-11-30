@@ -2,6 +2,12 @@
 
 All notable changes to this integration are recorded here.
 
+## 0.11.1 – 2026-11-30
+
+### Fixed
+
+- **Home Assistant warnings:** The MIB modules that pysnmp reads from disk on the first request or answer are now loaded when the SNMP engine is created, off the event loop. Home Assistant no longer reports blocking calls (`listdir`, `open`) for this integration.
+
 ## 0.11.0 – 2026-11-14
 
 ### Fixed
